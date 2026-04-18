@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sagaen om fjordfolket – Magikombinasjoner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #0b1020;
+      --bg2: #1a1033;
+      --panel: rgba(17, 24, 39, 0.92);
+      --panel-2: rgba(30, 41, 59, 0.9);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #a78bfa;
+      --accent-2: #67e8f9;
+      --success: #4ade80;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --border: rgba(148, 163, 184, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Cormorant', Georgia, 'Times New Roman', serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, rgba(103, 232, 249, 0.08), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(167, 139, 250, 0.12), transparent 28%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hero, .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 3vw, 2.8rem);
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.2rem;
+      line-height: 1.6;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
+    }
+
+    .section-text {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 1.1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .group {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 320px;
+    }
+
+    .group h3 {
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+      color: #e9d5ff;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+      line-height: 1.35;
+      user-select: none;
+      color: var(--text);
+      font-size: 1.05rem;
+    }
+
+    .item:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-2);
+    }
+
+    .item.selected {
+      border-color: var(--warning);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .item.locked {
+      border-color: var(--success);
+      background: rgba(74, 222, 128, 0.12);
+      cursor: default;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent-2);
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    button.secondary {
+      background: #334155;
+      color: #fff;
+    }
+
+    .status {
+      margin-top: 18px;
+      min-height: 24px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .status.info { color: var(--accent-2); }
+    .status.success { color: var(--success); }
+    .status.error { color: var(--danger); }
+
+    .progress {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .ritual-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .ritual-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .ritual-card.done {
+      border-color: var(--success);
+      background: rgba(74, 222, 128, 0.08);
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.15);
+    }
+
+    .ritual-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .ritual-parts {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 1rem;
+    }
+
+    .code-box {
+      display: none;
+      margin-top: 18px;
+      padding: 20px;
+      border: 2px dashed var(--success);
+      border-radius: 18px;
+      background: rgba(74, 222, 128, 0.08);
+      text-align: center;
+    }
+
+    .code-box.show { display: block; }
+
+    .code {
+      margin-top: 8px;
+      font-size: 2.3rem;
+      letter-spacing: 0.45rem;
+      font-weight: 700;
+    }
+
+    .code.glow {
+      animation: glowPulse 1.4s ease-in-out infinite alternate;
+      text-shadow:
+        0 0 8px rgba(74, 222, 128, 0.75),
+        0 0 18px rgba(74, 222, 128, 0.65),
+        0 0 34px rgba(103, 232, 249, 0.45);
+    }
+
+    @keyframes glowPulse {
+      from {
+        transform: scale(1);
+        text-shadow:
+          0 0 6px rgba(74, 222, 128, 0.55),
+          0 0 14px rgba(74, 222, 128, 0.45),
+          0 0 26px rgba(103, 232, 249, 0.35);
+      }
+      to {
+        transform: scale(1.03);
+        text-shadow:
+          0 0 10px rgba(74, 222, 128, 0.9),
+          0 0 22px rgba(74, 222, 128, 0.8),
+          0 0 40px rgba(103, 232, 249, 0.55);
+      }
+    }
+
+    @media (max-width: 950px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 650px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Finn de riktige magikombinasjonene og lås opp sagaen!</h1>
+      <p class="subtitle">Dere må finne fire komplette magikombinasjoner. Hver kombinasjon består av én trollmann eller heks, én ingrediens, ett tidspunkt og én trylleformel. Når alle de fire magikombinasjonene er riktig satt sammen, kommer koden til "Sagaen om fjordfolket" fram!</p>
+    </section>
+
+    <section class="panel">
+      <h2 class="section-title">Velg én fra hver kategori</h2>
+      <p class="section-text">Klikk på én ingrediens, én trollmann eller heks, ett tidspunkt og én trylleformel. Trykk deretter på <strong>Lås magikombinasjon</strong>. Bare riktige kombinasjoner blir godkjent. Låser du en FEIL magikombinasjon vil du ikke kunne svare igjen før det har gått 30 sekunder.</p>
+
+      <div class="grid">
+        <div class="group">
+          <h3>Ingredienser</h3>
+          <div class="list" id="ingredientList"></div>
+        </div>
+        <div class="group">
+          <h3>Trollmenn / hekser</h3>
+          <div class="list" id="wizardList"></div>
+        </div>
+        <div class="group">
+          <h3>Tidspunkt</h3>
+          <div class="list" id="timeList"></div>
+        </div>
+        <div class="group">
+          <h3>Trylleformler</h3>
+          <div class="list" id="spellList"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="lockBtn">Lås magikombinasjon</button>
+        <button id="resetSelectionBtn" class="secondary">Tøm valg</button>
+        <button id="resetAllBtn" class="secondary">Start helt på nytt</button>
+      </div>
+
+      <div id="status" class="status info">Ingen magikombinasjon er låst ennå.</div>
+
+      <div class="progress">
+        <strong>Fremdrift:</strong>
+        <div class="ritual-list" id="ritualList"></div>
+      </div>
+
+      <div id="codeBox" class="code-box">
+        <div>Alle de fire magikombinasjonene er riktige!</div>
+        <div>Koden til "Sagaen om fjordfolket" er:</div>
+        <div id="finalCode" class="code">---</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ingredients = ['Krabbeklo', 'Jomfruhår', 'Froskehjerte', 'Fleinsopp'];
+    const wizards = ['Vårheimnir den vise', 'Mullindor', 'Grimm Jon', 'Saranaranja'];
+    const times = ['Vårjevndøgn', 'Vintersolverv', 'Svart fredag', 'Fullmåne'];
+    const spells = ['Usynlighet', 'Levitasjon', 'Nekromanti', 'Metamorfose'];
+
+    const solutions = [
+      {
+        ingredient: 'Krabbeklo',
+        wizard: 'Vårheimnir den vise',
+        time: 'Fullmåne',
+        spell: 'Nekromanti'
+      },
+      {
+        ingredient: 'Froskehjerte',
+        wizard: 'Mullindor',
+        time: 'Svart fredag',
+        spell: 'Metamorfose'
+      },
+      {
+        ingredient: 'Fleinsopp',
+        wizard: 'Grimm Jon',
+        time: 'Vintersolverv',
+        spell: 'Levitasjon'
+      },
+      {
+        ingredient: 'Jomfruhår',
+        wizard: 'Saranaranja',
+        time: 'Vårjevndøgn',
+        spell: 'Usynlighet'
+      }
+    ];
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    const pools = {
+      ingredient: shuffle(ingredients),
+      wizard: shuffle(wizards),
+      time: shuffle(times),
+      spell: shuffle(spells)
+    };
+
+    const state = {
+      selected: {
+        ingredient: null,
+        wizard: null,
+        time: null,
+        spell: null
+      },
+      lockedGroups: [],
+      isLockedOut: false,
+      lockoutRemaining: 0,
+      lockoutTimer: null
+    };
+
+    const lists = {
+      ingredient: document.getElementById('ingredientList'),
+      wizard: document.getElementById('wizardList'),
+      time: document.getElementById('timeList'),
+      spell: document.getElementById('spellList')
+    };
+
+    const ritualList = document.getElementById('ritualList');
+    const status = document.getElementById('status');
+    const codeBox = document.getElementById('codeBox');
+    const finalCode = document.getElementById('finalCode');
+    const FINAL_CODE = '417';
+
+    function sameGroup(a, b) {
+      return a.ingredient === b.ingredient &&
+             a.wizard === b.wizard &&
+             a.time === b.time &&
+             a.spell === b.spell;
+    }
+
+    function isLockedValue(category, value) {
+      return state.lockedGroups.some(group => group[category] === value);
+    }
+
+    function renderCategory(category) {
+      const container = lists[category];
+      const source = pools[category];
+      container.innerHTML = '';
+
+      source.forEach(value => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.textContent = value;
+
+        if (state.selected[category] === value) {
+          div.classList.add('selected');
+        }
+        if (isLockedValue(category, value)) {
+          div.classList.add('locked');
+        }
+
+        div.addEventListener('click', () => {
+          if (state.isLockedOut) return;
+          if (isLockedValue(category, value)) return;
+          state.selected[category] = state.selected[category] === value ? null : value;
+          renderAll();
+        });
+
+        container.appendChild(div);
+      });
+    }
+
+    function renderLockedGroups() {
+      ritualList.innerHTML = '';
+
+      if (state.lockedGroups.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'ritual-card';
+        empty.innerHTML = '<div class="ritual-title">Ingen grupper låst ennå</div><div class="ritual-parts">Når en riktig kombinasjon er valgt, vises den her.</div>';
+        ritualList.appendChild(empty);
+        return;
+      }
+
+      state.lockedGroups.forEach((group, index) => {
+        const card = document.createElement('div');
+        card.className = 'ritual-card done';
+        card.innerHTML = `
+          <div class="ritual-title">Magikombinasjon ${index + 1}</div>
+          <div class="ritual-parts">
+            <strong>Ingrediens:</strong> ${group.ingredient}<br>
+            <strong>Trollmann/heks:</strong> ${group.wizard}<br>
+            <strong>Tidspunkt:</strong> ${group.time}<br>
+            <strong>Trylleformel:</strong> ${group.spell}
+          </div>
+        `;
+        ritualList.appendChild(card);
+      });
+    }
+
+    function updateStatus(message, type) {
+      status.textContent = message;
+      status.className = 'status ' + type;
+    }
+
+    function clearSelection() {
+      state.selected.ingredient = null;
+      state.selected.wizard = null;
+      state.selected.time = null;
+      state.selected.spell = null;
+    }
+
+    function selectionsComplete() {
+      return Boolean(
+        state.selected.ingredient &&
+        state.selected.wizard &&
+        state.selected.time &&
+        state.selected.spell
+      );
+    }
+
+    function startLockout(seconds) {
+      if (state.lockoutTimer) {
+        clearInterval(state.lockoutTimer);
+      }
+
+      state.isLockedOut = true;
+      state.lockoutRemaining = seconds;
+      clearSelection();
+      updateStatus(`Feil magikombinasjon. Dere må vente ${state.lockoutRemaining} sekunder før dere kan prøve igjen.`, 'error');
+      renderAll();
+
+      state.lockoutTimer = setInterval(() => {
+        state.lockoutRemaining -= 1;
+
+        if (state.lockoutRemaining <= 0) {
+          clearInterval(state.lockoutTimer);
+          state.lockoutTimer = null;
+          state.isLockedOut = false;
+          state.lockoutRemaining = 0;
+          updateStatus('Tiden er ute. Dere kan prøve igjen nå.', 'info');
+          renderAll();
+          return;
+        }
+
+        updateStatus(`Feil magikombinasjon. Dere må vente ${state.lockoutRemaining} sekunder før dere kan prøve igjen.`, 'error');
+      }, 1000);
+    }
+
+    function lockGroup() {
+      if (state.isLockedOut) {
+        updateStatus(`Dere må vente ${state.lockoutRemaining} sekunder før dere kan prøve igjen.`, 'error');
+        return;
+      }
+
+      if (!selectionsComplete()) {
+        updateStatus('Du må velge én fra hver kategori før du kan låse magikombinasjonen.', 'error');
+        return;
+      }
+
+      const chosen = {
+        ingredient: state.selected.ingredient,
+        wizard: state.selected.wizard,
+        time: state.selected.time,
+        spell: state.selected.spell
+      };
+
+      const solution = solutions.find(sol => sameGroup(sol, chosen));
+
+      if (!solution) {
+        startLockout(30);
+        return;
+      }
+
+      const alreadyLocked = state.lockedGroups.some(group => sameGroup(group, chosen));
+      if (alreadyLocked) {
+        updateStatus('Denne magikombinasjonen er allerede låst inn.', 'error');
+        return;
+      }
+
+      state.lockedGroups.push(solution);
+      clearSelection();
+
+      if (state.lockedGroups.length === solutions.length) {
+        updateStatus('Alle fire magikombinasjonene er riktig satt sammen.', 'success');
+        codeBox.classList.add('show');
+        finalCode.textContent = FINAL_CODE;
+        finalCode.classList.add('glow');
+      } else {
+        updateStatus('Riktig magikombinasjon!', 'success');
+      }
+
+      renderAll();
+    }
+
+    function resetAll() {
+      clearSelection();
+      state.lockedGroups = [];
+      state.isLockedOut = false;
+      state.lockoutRemaining = 0;
+      if (state.lockoutTimer) {
+        clearInterval(state.lockoutTimer);
+        state.lockoutTimer = null;
+      }
+      codeBox.classList.remove('show');
+      finalCode.textContent = '---';
+      finalCode.classList.remove('glow');
+      updateStatus('Alt er nullstilt. Begynn på nytt.', 'info');
+      renderAll();
+    }
+
+    function renderAll() {
+      renderCategory('ingredient');
+      renderCategory('wizard');
+      renderCategory('time');
+      renderCategory('spell');
+      renderLockedGroups();
+    }
+
+    function runTests() {
+      console.assert(solutions.length === 4, 'Det skal være fire løsninger.');
+      console.assert(sameGroup(solutions[0], {
+        ingredient: 'Krabbeklo',
+        wizard: 'Vårheimnir den vise',
+        time: 'Fullmåne',
+        spell: 'Nekromanti'
+      }), 'Første løsning skal matche fasit.');
+      console.assert(!sameGroup(solutions[0], {
+        ingredient: 'Krabbeklo',
+        wizard: 'Mullindor',
+        time: 'Fullmåne',
+        spell: 'Nekromanti'
+      }), 'Feil trollmann skal ikke matche.');
+      console.assert(Array.isArray(pools.ingredient) && pools.ingredient.length === 4, 'Ingredienslisten skal ha fire elementer.');
+      console.assert(selectionsComplete() === false, 'Tomt valgsett skal ikke være komplett.');
+      console.assert(state.isLockedOut === false, 'Spillet skal starte uten timeout.');
+    }
+
+    document.getElementById('lockBtn').addEventListener('click', lockGroup);
+    document.getElementById('resetSelectionBtn').addEventListener('click', () => {
+      clearSelection();
+      updateStatus('Valgene dine er tømt.', 'info');
+      renderAll();
+    });
+    document.getElementById('resetAllBtn').addEventListener('click', resetAll);
+
+    runTests();
+    renderAll();
+  </script>
+</body>
+</html>
